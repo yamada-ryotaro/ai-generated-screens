@@ -23,6 +23,10 @@ p{margin:0}
 .row>.lab{color:var(--sub);width:100%;margin-bottom:4px}
 button{font:inherit;color:var(--fg);border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:4px 12px;cursor:pointer}
 button[aria-pressed="true"]{background:var(--on);color:var(--on-fg);border-color:var(--on)}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:4px 12px;cursor:pointer}
+.chip:has(input:checked){border-color:var(--fg)}
+.chip input{margin:0;font-size:16px;width:16px;height:16px;accent-color:var(--fg);cursor:pointer}
+.chip:has(input:focus-visible){outline:2px solid var(--fg);outline-offset:2px}
 button:focus-visible,input:focus-visible,summary:focus-visible,figure:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 input[type=number]{font:inherit;width:72px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg)}
 #grid{display:grid;gap:12px 8px;grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
@@ -94,12 +98,15 @@ const D=JSON.parse(document.getElementById('data').textContent);
 const pad=i=>String(i).padStart(3,'0'), esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 let sel=['none'], list=[], cur=0;
 const $=id=>document.getElementById(id), grid=$('grid'), zoom=$('zoom');
-// 条件のボタン。複数を選ぶと、同じ番号の画面を横に並べる
-D.conds.forEach(c=>{const b=document.createElement('button');b.type='button';b.textContent=c.name;b.dataset.k=c.key;b.setAttribute('aria-pressed',sel.includes(c.key));
-  b.onclick=()=>{sel=sel.includes(c.key)?sel.filter(k=>k!==c.key):[...sel,c.key];
-    sel=D.conds.map(x=>x.key).filter(k=>sel.includes(k));
-    document.querySelectorAll('#conds button').forEach(x=>x.setAttribute('aria-pressed',sel.includes(x.dataset.k)));render()};
-  $('conds').appendChild(b)});
+// 条件の選択。チェックボックスで複数を選ぶと、同じ番号の画面を横に並べる。「すべて」は全部を選ぶ・全部を外す
+const keys=D.conds.map(x=>x.key);
+function chip(k,label){const l=document.createElement('label');l.className='chip';const i=document.createElement('input');i.type='checkbox';i.dataset.k=k;
+  l.append(i,document.createTextNode(label));$('conds').appendChild(l);return i}
+const all=chip('*','すべて');
+all.onchange=()=>{sel=sel.length===keys.length?[]:[...keys];sync()};
+D.conds.forEach(c=>{chip(c.key,c.name).onchange=e=>{sel=e.target.checked?[...sel,c.key]:sel.filter(k=>k!==c.key);sel=keys.filter(k=>sel.includes(k));sync()}});
+function sync(){document.querySelectorAll('#conds input[data-k]').forEach(i=>{if(i!==all)i.checked=sel.includes(i.dataset.k)});
+  all.checked=sel.length===keys.length;all.indeterminate=sel.length>0&&sel.length<keys.length;render()}
 const name=k=>D.conds.find(c=>c.key===k).name;
 function range(){let a=Math.max(1,Math.min(100,+$('from').value||1)),z=Math.max(1,Math.min(100,+$('to').value||100));return a<=z?[a,z]:[z,a]}
 function fig(k,i){list.push([k,i]);return `<figure tabindex="0" data-n="${list.length-1}"><img loading="lazy" src="thumb/${k}/${pad(i)}.jpg" alt="${esc(name(k))} ${pad(i)}"><figcaption>${esc(name(k))} ${pad(i)}</figcaption></figure>`}
@@ -130,7 +137,7 @@ addEventListener('resize',()=>document.documentElement.style.setProperty('--bar-
 // 依頼文の一覧
 $('prompts').innerHTML=`<details><summary>共通の依頼文<span>すべての条件</span></summary><pre>${esc(D.common)}</pre></details>`+
   D.conds.filter(c=>c.extra).map(c=>`<details><summary>${esc(c.name)}<span>共通の依頼文の末尾に付けた</span></summary><pre>${esc(c.extra)}</pre></details>`).join('');
-render();
+sync();
 </script>
 </body>
 </html>
