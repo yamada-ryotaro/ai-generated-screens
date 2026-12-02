@@ -18,9 +18,9 @@ p{margin:0}
 .sub{color:var(--sub)}
 .facts{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:12px 0 0}
 .facts dt{color:var(--sub)}.facts dd{margin:0}
-.bar{position:sticky;top:0;z-index:2;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);padding:24px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;gap:24px}
 .row{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
-.row>.lab{color:var(--sub);min-width:88px}
+.row>.lab{color:var(--sub);width:100%;margin-bottom:4px}
 button{font:inherit;color:var(--fg);border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:4px 12px;cursor:pointer}
 button[aria-pressed="true"]{background:var(--on);color:var(--on-fg);border-color:var(--on)}
 button:focus-visible,input:focus-visible,summary:focus-visible,figure:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
@@ -44,7 +44,7 @@ pre{margin:0;padding:16px;background:var(--code);font:12px/20px var(--font);whit
 #pmodal.open{display:flex}
 #pmodal .box{background:var(--surface);border-radius:8px;max-width:880px;width:100%;max-height:90vh;overflow:auto}
 #pmodal .head{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--line)}
-@media (max-width:700px){.row>.lab{min-width:0;width:100%}.bar{position:static}.colhead{position:static}}
+@media (max-width:700px){.bar{position:static}.colhead{position:static}}
 .cols-l[hidden]{display:none}
 main[lang="ja"],#zoom,#pmodal{font-kerning:none;letter-spacing:0;line-break:strict;word-break:auto-phrase;overflow-wrap:anywhere;text-spacing-trim:trim-start;text-autospace:normal}
 </style>
@@ -62,16 +62,16 @@ main[lang="ja"],#zoom,#pmodal{font-kerning:none;letter-spacing:0;line-break:stri
 </dl>
 </header>
 
-<section aria-label="画面">
+<section aria-label="画面" style="margin-top:24px">
 <div class="bar" id="bar">
-  <div class="row" id="conds"><span class="lab">見た目の指示</span></div>
+  <div class="row" id="conds"><span class="lab">表示する画像を選ぶ</span></div>
   <div class="row"><span class="lab">並べ方</span>
     <span id="layoutNote" class="sub"></span>
     <label class="cols-l" id="colsL">1行の枚数 <input id="cols" type="number" min="1" max="10" value="5"></label>
     <label>番号 <input id="from" type="number" min="1" max="100" value="1">〜<input id="to" type="number" min="1" max="100" value="100"></label>
   </div>
 </div>
-<div id="grid" style="margin-top:12px"></div>
+<div id="grid" style="margin-top:24px"></div>
 <p class="sub" style="margin-top:12px">画面を押すと拡大。拡大中は ← → で前後の画面へ移り、Esc で閉じる</p>
 </section>
 
