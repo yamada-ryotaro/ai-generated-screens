@@ -96,7 +96,7 @@ let sel=['none'], list=[], cur=0;
 const $=id=>document.getElementById(id), grid=$('grid'), zoom=$('zoom');
 // 条件のボタン。複数を選ぶと、同じ番号の画面を横に並べる
 D.conds.forEach(c=>{const b=document.createElement('button');b.type='button';b.textContent=c.name;b.dataset.k=c.key;b.setAttribute('aria-pressed',sel.includes(c.key));
-  b.onclick=()=>{sel=sel.includes(c.key)?sel.filter(k=>k!==c.key):[...sel,c.key];if(!sel.length)sel=[c.key];
+  b.onclick=()=>{sel=sel.includes(c.key)?sel.filter(k=>k!==c.key):[...sel,c.key];
     sel=D.conds.map(x=>x.key).filter(k=>sel.includes(k));
     document.querySelectorAll('#conds button').forEach(x=>x.setAttribute('aria-pressed',sel.includes(x.dataset.k)));render()};
   $('conds').appendChild(b)});
@@ -104,7 +104,8 @@ const name=k=>D.conds.find(c=>c.key===k).name;
 function range(){let a=Math.max(1,Math.min(100,+$('from').value||1)),z=Math.max(1,Math.min(100,+$('to').value||100));return a<=z?[a,z]:[z,a]}
 function fig(k,i){list.push([k,i]);return `<figure tabindex="0" data-n="${list.length-1}"><img loading="lazy" src="thumb/${k}/${pad(i)}.jpg" alt="${esc(name(k))} ${pad(i)}"><figcaption>${esc(name(k))} ${pad(i)}</figcaption></figure>`}
 function render(){list=[];const[a,z]=range();let h='';
-  if(sel.length===1){$('layoutNote').textContent='1つの条件を番号順に表示。2つ以上選ぶと、同じ番号の画面を横に並べる';
+  if(!sel.length){$('layoutNote').textContent='見た目の指示を選ぶと、その条件の画面を表示する';$('colsL').hidden=true}
+  else if(sel.length===1){$('layoutNote').textContent='1つの条件を番号順に表示。2つ以上選ぶと、同じ番号の画面を横に並べる';
     grid.style.setProperty('--cols',Math.max(1,Math.min(10,+$('cols').value||5)));$('colsL').hidden=false;
     for(let i=a;i<=z;i++)h+=fig(sel[0],i)}
   else{$('layoutNote').textContent='同じ番号の画面を、選んだ条件ごとに横に並べて表示';
