@@ -104,7 +104,7 @@ const name=k=>D.conds.find(c=>c.key===k).name;
 function range(){let a=Math.max(1,Math.min(100,+$('from').value||1)),z=Math.max(1,Math.min(100,+$('to').value||100));return a<=z?[a,z]:[z,a]}
 function fig(k,i){list.push([k,i]);return `<figure tabindex="0" data-n="${list.length-1}"><img loading="lazy" src="thumb/${k}/${pad(i)}.jpg" alt="${esc(name(k))} ${pad(i)}"><figcaption>${esc(name(k))} ${pad(i)}</figcaption></figure>`}
 function render(){list=[];const[a,z]=range();let h='';
-  if(!sel.length){$('layoutNote').textContent='見た目の指示を選ぶと、その条件の画面を表示する';$('colsL').hidden=true}
+  if(!sel.length){$('layoutNote').textContent='';$('colsL').hidden=true}
   else if(sel.length===1){$('layoutNote').textContent='1つの条件を番号順に表示。2つ以上選ぶと、同じ番号の画面を横に並べる';
     grid.style.setProperty('--cols',Math.max(1,Math.min(10,+$('cols').value||5)));$('colsL').hidden=false;
     for(let i=a;i<=z;i++)h+=fig(sel[0],i)}
