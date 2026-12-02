@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIが生成した画面の一覧</title>
+<style>
+:root{--bg:#f6f7f6;--surface:#fff;--fg:#1b1f1d;--sub:#5b625e;--line:#dde1de;--on:#1b1f1d;--on-fg:#fff;--code:#f0f2f0;
+  --font:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151817;--surface:#1d2120;--fg:#e8ebe9;--sub:#a3aaa6;--line:#343a37;--on:#e8ebe9;--on-fg:#151817;--code:#232826;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151817;--surface:#1d2120;--fg:#e8ebe9;--sub:#a3aaa6;--line:#343a37;--on:#e8ebe9;--on-fg:#151817;--code:#232826;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/24px var(--font);padding:24px max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
+.wrap{max-width:1600px;margin:0 auto;display:grid;gap:24px}
+h1{font-size:28px;line-height:40px;margin:0;font-feature-settings:"palt"}
+h2{font-size:16px;line-height:24px;margin:0 0 8px;font-feature-settings:"palt"}
+p{margin:0}
+.sub{color:var(--sub)}
+.facts{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:12px 0 0}
+.facts dt{color:var(--sub)}.facts dd{margin:0}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.row>.lab{color:var(--sub);min-width:88px}
+button{font:inherit;color:var(--fg);border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:4px 12px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--on);color:var(--on-fg);border-color:var(--on)}
+button:focus-visible,input:focus-visible,summary:focus-visible,figure:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+input[type=number]{font:inherit;width:72px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg)}
+#grid{display:grid;gap:12px 8px;grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+.colhead{font-weight:700;font-size:12px;line-height:20px;position:sticky;top:var(--bar-h,0);background:var(--bg);padding:4px 0;z-index:1}
+figure{margin:0;cursor:zoom-in;min-width:0}
+figure img{width:100%;aspect-ratio:16/10;display:block;border:1px solid var(--line);background:#fff}
+figcaption{color:var(--sub);font-size:12px;line-height:20px}
+details{background:var(--surface);outline:1px solid var(--line);outline-offset:-1px;border-radius:8px;overflow:hidden}
+details+details{margin-top:8px}
+summary{cursor:pointer;padding:8px 16px;font-weight:700}
+summary span{font-weight:400;color:var(--sub);margin-left:8px}
+pre{margin:0;padding:16px;background:var(--code);font:12px/20px var(--font);white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid var(--line)}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:20;padding:16px}
+#zoom.open{display:flex}
+#zoom img{max-width:100%;max-height:calc(100vh - 120px);aspect-ratio:16/10;background:#fff;cursor:zoom-out}
+#zoom .zbar{display:flex;gap:8px;align-items:center;color:#fff;flex-wrap:wrap;justify-content:center}
+#zoom button{background:#fff;color:#171717;border-color:#fff}
+#pmodal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:30;padding:16px}
+#pmodal.open{display:flex}
+#pmodal .box{background:var(--surface);border-radius:8px;max-width:880px;width:100%;max-height:90vh;overflow:auto}
+#pmodal .head{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--line)}
+@media (max-width:700px){.row>.lab{min-width:0;width:100%}.bar{position:static}.colhead{position:static}}
+.cols-l[hidden]{display:none}
+main[lang="ja"],#zoom,#pmodal{font-kerning:none;letter-spacing:0;line-break:strict;word-break:auto-phrase;overflow-wrap:anywhere;text-spacing-trim:trim-start;text-autospace:normal}
+</style>
+</head>
+<body>
+<main class="wrap" lang="ja">
+<header>
+<h1>AIが生成した画面の一覧</h1>
+<p class="sub">1つの依頼文に見た目の指示を10通り付け、それぞれ100枚ずつ生成した。</p>
+<dl class="facts">
+<dt>生成した AI</dt><dd>Claude Opus 5.5（claude-opus-5-5）。Claude Code 2.1.332 から1回ずつ呼び出した</dd>
+<dt>生成した日</dt><dd>2026年11月25日〜12月1日</dd>
+<dt>生成のしかた</dt><dd>1枚ごとに、別の会話・別の空フォルダで生成した。AI が使えた道具は、ファイルの書き込み・編集・読み込みのみ</dd>
+<dt>画像</dt><dd>生成した HTML を、幅1440px・高さ900pxで表示して撮影した</dd>
+</dl>
+</header>
+
+<section aria-label="画面">
+<div class="bar" id="bar">
+  <div class="row" id="conds"><span class="lab">見た目の指示</span></div>
+  <div class="row"><span class="lab">並べ方</span>
+    <span id="layoutNote" class="sub"></span>
+    <label class="cols-l" id="colsL">1行の枚数 <input id="cols" type="number" min="1" max="10" value="5"></label>
+    <label>番号 <input id="from" type="number" min="1" max="100" value="1">〜<input id="to" type="number" min="1" max="100" value="100"></label>
+  </div>
+</div>
+<div id="grid" style="margin-top:12px"></div>
+<p class="sub" style="margin-top:12px">画面を押すと拡大。拡大中は ← → で前後の画面へ移り、Esc で閉じる</p>
+</section>
+
+<section>
+<h2>依頼文</h2>
+<p class="sub" style="margin-bottom:8px">すべての条件で共通の依頼文を使い、条件ごとの見た目の指示を末尾に付けた。「指示なし」は共通の依頼文のみ</p>
+<div id="prompts"></div>
+</section>
+</main>
+
+<div id="zoom" role="dialog" aria-modal="true" aria-label="画面の拡大表示">
+  <img alt="">
+  <div class="zbar"><button type="button" data-z="prev">← 前</button><span id="zcap"></span><button type="button" data-z="prompt">この条件の依頼文</button><button type="button" data-z="next">次 →</button><button type="button" data-z="close">閉じる（Esc）</button></div>
+</div>
+<div id="pmodal" role="dialog" aria-modal="true" aria-label="依頼文"><div class="box"><div class="head"><strong id="ptitle"></strong><button type="button" id="pclose">閉じる</button></div><pre id="pbody"></pre></div></div>
+
+<script type="application/json" id="data">{"common": "中小企業向けの問い合わせ管理ツールに入れる、ダッシュボード画面を作ってください。\n\n## 背景\n- 製品：メール・チャット・電話の問い合わせを、1つの受信箱で扱うツール\n- 使う人：カスタマーサポートのチームリーダー（メンバー5〜15人を管理）\n- 使う場面：毎朝9時の朝会の前に5分だけ開き、その日の割り振りを決める。日中も、返信の遅れが出ていないかを1時間おきに見る\n- いまの困りごと：未対応の問い合わせがたまっていることに気づくのが遅れ、返信が24時間を超えてクレームになることがある\n\n## 画面に出す情報（どれも今日の0時から今までの値）\n1. 未対応の件数：37件（うち24時間を超えたもの：5件）\n2. 平均の初回返信時間：2時間14分（目標は1時間以内）\n3. 今日の新しい問い合わせ：128件（先週の同じ曜日は112件）\n4. 経路ごとの内訳：メール82件、チャット31件、電話15件\n5. 担当者ごとの状況：8人分（名前、対応中の件数、今日終えた件数、いちばん古い未対応の経過時間）\n6. 24時間を超えた問い合わせの一覧：5件（件名、顧客名、経過時間、担当者）\n\n## 要件\n- 一覧の行を押すと、問い合わせの詳細に移る想定（リンク先は # でよい）\n- 担当者が決まっていない問い合わせには「未割り当て」と出す\n- 画面は幅1440px・高さ900pxで、スクロールせずに全体が見えること\n- 文言は日本語。人や会社の名前は架空のものにする\n- 1枚の HTML にまとめ、外部の画像は使わない。グラフのライブラリは使ってよい", "conds": [{"key": "none", "name": "指示なし", "extra": ""}, {"key": "A", "name": "デザインシステム", "extra": "# デザインシステム\n\nここに無い値は作らない。\n\n## 原則\n1. 色はPrimitive（素材）とSemantic（用途）に分ける。HTMLではSemanticを参照し、同じ役割には同じ色を使う\n2. 余白と文字は4pxグリッドに乗せる\n3. データ用の色はカテゴリごとに固定し、ブランド色と分ける\n4. pillは半径を高さに合わせ、文字と曲線の間に余白を取る\n\n## 色\n### Primitive\n| 色相 | トークンと値 |\n|---|---|\n| Teal | teal-50 #F0FDFA / teal-100 #CCFBF1 / teal-300 #5EEAD4 / teal-500 #14B8A6 / teal-700 #0B6B70 / teal-900 #134E4A |\n| Neutral | neutral-0 #FFFFFF / neutral-50 #FAFAFA / neutral-200 #E5E5E5 / neutral-500 #737373 / neutral-600 #525252 / neutral-900 #171717 |\n| Blue | blue-500 #4F8EF7 / blue-700 #2D5BFF |\n| Orange | orange-500 #F59E0B / orange-700 #D97706 |\n| Green | green-500 #22C55E / green-700 #16A34A |\n| Purple | purple-500 #8B5CF6 / purple-700 #6D28D9 |\n\n### Semantic\n| トークン | 参照先 | 用途 |\n|---|---|---|\n| primary | teal-500 | 強調・リンク・主見出し |\n| primary-foreground | teal-700 | 白背景に置く強調文字・リンク |\n| on-primary | neutral-0 | primaryの上に置く文字 |\n| primary-subtle | teal-50 | 注目ポイントの背景 |\n| background | neutral-50 | スライドの外側の背景 |\n| surface | neutral-0 | スライドと本文の面 |\n| border | neutral-200 | 区切り線・面の境界 |\n| text-primary | neutral-900 | 見出し・本文（17.93:1） |\n| text-secondary | neutral-600 | 補足説明（7.81:1） |\n| text-tertiary | neutral-500 | 注釈・出典（4.74:1） |\n\n文字色はこの3段階だけを使う。白背景では3段階ともWCAG AAの4.5:1を満たす。\nprimaryの上に白文字を置くと2.49:1でAAを満たさないが、見た目を優先した意図的な例外とする。白背景の強調文字・リンクにはprimary-foregroundを使う。\n\n### カテゴリー色（グラフ・表）\n| カテゴリー | 色 | 用途 |\n|---|---|---|\n| ブランド | teal-500 | 強調・リンク・主見出し |\n| 比較A | blue-500 | グラフ・表のカテゴリA |\n| 比較B | orange-500 | グラフ・表のカテゴリB |\n| 比較C | green-500 | グラフ・表のカテゴリC |\n| 比較D | purple-500 | グラフ・表のカテゴリD |\n\n各色相はカテゴリごとに固定して使う。ラベルと色を必ず一緒に表示し、色だけで区別させない。\n\n## 余白\n基準単位は4px。使うのは次の8段階だけ。\n| トークン | px | 用途 |\n|---|---|---|\n| space-1 | 4 | 細部の調整 |\n| space-2 | 8 | ラベルと値 |\n| space-3 | 12 | 関連する要素 |\n| space-4 | 16 | 段落・小さなグループ |\n| space-6 | 24 | 要素間・狭い画面の内側 |\n| space-8 | 32 | 見出しと本文 |\n| space-12 | 48 | セクション間・標準の内側 |\n| space-16 | 64 | 大きな章の区切り |\n\n## 文字\n書体はNoto Sans JP（無い環境はsans-serif）。サイズと行の高さはどちらも4pxの倍数にする。\n| 階層 | サイズ / 行の高さ / 太さ | 用途 |\n|---|---|---|\n| Heading | 40 / 56 / 700 | スライドの主見出し |\n| Subheading | 28 / 40 / 700 | セクション見出し |\n| Body | 20 / 32 / 400 | 説明・箇条書き |\n| Caption | 16 / 24 / 400 | 注釈・メタ情報 |\n\n## 形状\n| トークン | 値 | 意味 |\n|---|---|---|\n| radius-surface | 16px | カード・補足の面 |\n| radius-pill | 9999px | ボタン・タグ共通。実際の半径は高さの1/2 |\n| border-width | 1px | 区切り線。4pxグリッドの光学的例外 |\n\n- 影は使わない。4pxグリッドから外れてよいのは1pxの罫線だけ\n\n## 部品\n- **ボタン**：文字16px・700、行の高さ24＋上下12px×2＝高さ48px。左右32px＝実際の半径24px＋8pxで、文字を曲線から離す。pill\n  - プライマリボタン：背景primary、文字on-primary\n  - セカンダリボタン：背景primary-subtle、文字primary-foreground、1pxの内側の線（border色）\n- **強調ボックス**：背景primary-subtle、余白16px、角丸16px、文字はprimary-foreground・20px・行の高さ32\n\n## CSS（Figmaの写し）\n```css\n:root {\n  --font-sans: \"Noto Sans JP\", sans-serif;\n  --teal-50:#F0FDFA; --teal-100:#CCFBF1; --teal-300:#5EEAD4; --teal-500:#14B8A6; --teal-700:#0B6B70; --teal-900:#134E4A;\n  --neutral-0:#FFFFFF; --neutral-50:#FAFAFA; --neutral-200:#E5E5E5; --neutral-500:#737373; --neutral-600:#525252; --neutral-900:#171717;\n  --blue-500:#4F8EF7; --blue-700:#2D5BFF; --orange-500:#F59E0B; --orange-700:#D97706;\n  --green-500:#22C55E; --green-700:#16A34A; --purple-500:#8B5CF6; --purple-700:#6D28D9;\n\n  --primary:var(--teal-500); --primary-foreground:var(--teal-700); --on-primary:var(--neutral-0); --primary-subtle:var(--teal-50);\n  --text-primary:var(--neutral-900); --text-secondary:var(--neutral-600); --text-tertiary:var(--neutral-500);\n  --background:var(--neutral-50); --surface:var(--neutral-0); --border:var(--neutral-200);\n\n  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-6:24px; --space-8:32px; --space-12:48px; --space-16:64px;\n  --radius-surface:16px; --radius-pill:9999px; --radius:var(--radius-surface); --tag-radius:var(--radius-pill); --border-width:1px;\n  --button-height:48px; --button-line:24px; --button-padding-vertical:12px; --button-padding-horizontal:32px;\n\n  --heading-size:40px; --heading-line:56px; --heading-weight:700;\n  --subheading-size:28px; --subheading-line:40px; --subheading-weight:700;\n  --body-size:20px; --body-line:32px; --body-weight:400;\n  --caption-size:16px; --caption-line:24px; --caption-weight:400;\n}\n.pill-button { box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; border:0;\n  font-family:var(--font-sans); font-size:16px; font-weight:700;\n  min-height:var(--button-height); line-height:var(--button-line);\n  padding:var(--button-padding-vertical) var(--button-padding-horizontal);\n  background:var(--primary); color:var(--on-primary); border-radius:var(--radius-pill); }\n.pill-button.secondary { background:var(--primary-subtle);\n  color:var(--primary-foreground); box-shadow:inset 0 0 0 1px var(--border); }\n```\n\n## ダークモード\nFigmaにはまだ値が無い。以下は2026-10-07に山田が承認した提案値で、Figmaに暗色版ができたらそちらを正にする。\n\n暗い面を塗り分けるため、Neutralに4色を足す。値はFigmaのNeutralと一致するTailwindの灰色の列から取った。\nneutral-300 #D4D4D4 / neutral-400 #A3A3A3 / neutral-700 #404040 / neutral-950 #0A0A0A\n\n| トークン | 参照先 | コントラスト（surfaceに対して） |\n|---|---|---|\n| background | neutral-950 | — |\n| surface | neutral-900 | — |\n| border | neutral-700 | — |\n| text-primary | neutral-50 | 17.18:1 |\n| text-secondary | neutral-300 | 12.09:1 |\n| text-tertiary | neutral-400 | 7.11:1 |\n| primary | teal-500 | 7.2:1 |\n| primary-foreground | teal-300 | 12.12:1 |\n| on-primary | neutral-900 | 7.2:1。ライトは白の例外だが、ダークは黒文字にする |\n| primary-subtle | teal-900 | primary-foregroundの文字で6.41:1 |\n\nカテゴリー色はライトと同じ値を使う。\n\n```css\n:root { --neutral-300:#D4D4D4; --neutral-400:#A3A3A3; --neutral-700:#404040; --neutral-950:#0A0A0A; }\n--background:var(--neutral-950); --surface:var(--neutral-900); --border:var(--neutral-700);\n--text-primary:var(--neutral-50); --text-secondary:var(--neutral-300); --text-tertiary:var(--neutral-400);\n--primary:var(--teal-500); --primary-foreground:var(--teal-300); --on-primary:var(--neutral-900); --primary-subtle:var(--teal-900);\n```"}, {"key": "B", "name": "参考サービス（Linear・Notion）", "extra": "## 見た目\n- Linear や Notion のように、落ち着いていて、情報が詰まりすぎない見た目にしたい"}, {"key": "C", "name": "抽象的な指示", "extra": "## 見た目\n- シンプルで、信頼感のある見た目にしてください"}, {"key": "Linear", "name": "Linear", "extra": "## 見た目\n- Linear のような見た目にしたい"}, {"key": "Notion", "name": "Notion", "extra": "## 見た目\n- Notion のような見た目にしたい"}, {"key": "Discord", "name": "Discord", "extra": "## 見た目\n- Discord のような見た目にしたい"}, {"key": "Linear-aim", "name": "Linear（参考にしたい点つき）", "extra": "## 見た目\n- Linearのような、現在のタスク優先度が明確で、cycleを重視したデザインにしたい"}, {"key": "Notion-aim", "name": "Notion（参考にしたい点つき）", "extra": "## 見た目\n- Notionのような、ユーザーの個性を最大限尊重するための、ミニマムなデザインにしたい"}, {"key": "Discord-aim", "name": "Discord（参考にしたい点つき）", "extra": "## 見た目\n- Discordのような、メンバーのオンライン状況と有効なセッションが一目でわかるデザインにしたい"}]}</script>
+<script>
+const D=JSON.parse(document.getElementById('data').textContent);
+const pad=i=>String(i).padStart(3,'0'), esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let sel=['none'], list=[], cur=0;
+const $=id=>document.getElementById(id), grid=$('grid'), zoom=$('zoom');
+// 条件のボタン。複数を選ぶと、同じ番号の画面を横に並べる
+D.conds.forEach(c=>{const b=document.createElement('button');b.type='button';b.textContent=c.name;b.dataset.k=c.key;b.setAttribute('aria-pressed',sel.includes(c.key));
+  b.onclick=()=>{sel=sel.includes(c.key)?sel.filter(k=>k!==c.key):[...sel,c.key];if(!sel.length)sel=[c.key];
+    sel=D.conds.map(x=>x.key).filter(k=>sel.includes(k));
+    document.querySelectorAll('#conds button').forEach(x=>x.setAttribute('aria-pressed',sel.includes(x.dataset.k)));render()};
+  $('conds').appendChild(b)});
+const name=k=>D.conds.find(c=>c.key===k).name;
+function range(){let a=Math.max(1,Math.min(100,+$('from').value||1)),z=Math.max(1,Math.min(100,+$('to').value||100));return a<=z?[a,z]:[z,a]}
+function fig(k,i){list.push([k,i]);return `<figure tabindex="0" data-n="${list.length-1}"><img loading="lazy" src="thumb/${k}/${pad(i)}.jpg" alt="${esc(name(k))} ${pad(i)}"><figcaption>${esc(name(k))} ${pad(i)}</figcaption></figure>`}
+function render(){list=[];const[a,z]=range();let h='';
+  if(sel.length===1){$('layoutNote').textContent='1つの条件を番号順に表示。2つ以上選ぶと、同じ番号の画面を横に並べる';
+    grid.style.setProperty('--cols',Math.max(1,Math.min(10,+$('cols').value||5)));$('colsL').hidden=false;
+    for(let i=a;i<=z;i++)h+=fig(sel[0],i)}
+  else{$('layoutNote').textContent='同じ番号の画面を、選んだ条件ごとに横に並べて表示';
+    grid.style.setProperty('--cols',sel.length);$('colsL').hidden=true;
+    sel.forEach(k=>h+=`<div class="colhead">${esc(name(k))}</div>`);
+    for(let i=a;i<=z;i++)sel.forEach(k=>h+=fig(k,i))}
+  grid.innerHTML=h;document.documentElement.style.setProperty('--bar-h',$('bar').offsetHeight+'px')}
+function show(n){cur=(n+list.length)%list.length;const[k,i]=list[cur];const im=zoom.querySelector('img');
+  im.src=`img/${k}/${pad(i)}.jpg`;im.alt=`${name(k)} ${pad(i)}`;$('zcap').textContent=`${name(k)} ${pad(i)}`;zoom.classList.add('open')}
+function prompt(k){const c=D.conds.find(x=>x.key===k);$('ptitle').textContent=`${c.name} の依頼文`;
+  $('pbody').textContent=D.common+(c.extra?'\n'+c.extra:'');$('pmodal').classList.add('open')}
+grid.addEventListener('click',e=>{const f=e.target.closest('figure');if(f)show(+f.dataset.n)});
+grid.addEventListener('keydown',e=>{const f=e.target.closest('figure');if(f&&e.key==='Enter')show(+f.dataset.n)});
+zoom.addEventListener('click',e=>{const z=e.target.closest('[data-z]');if(e.target.tagName==='IMG'||(z&&z.dataset.z==='close'))zoom.classList.remove('open');
+  else if(z&&z.dataset.z==='prev')show(cur-1);else if(z&&z.dataset.z==='next')show(cur+1);else if(z&&z.dataset.z==='prompt')prompt(list[cur][0])});
+$('pclose').onclick=()=>$('pmodal').classList.remove('open');
+$('pmodal').onclick=e=>{if(e.target.id==='pmodal')$('pmodal').classList.remove('open')};
+addEventListener('keydown',e=>{if($('pmodal').classList.contains('open')){if(e.key==='Escape')$('pmodal').classList.remove('open');return}
+  if(!zoom.classList.contains('open'))return;if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1);if(e.key==='Escape')zoom.classList.remove('open')});
+['cols','from','to'].forEach(id=>$(id).addEventListener('change',render));
+addEventListener('resize',()=>document.documentElement.style.setProperty('--bar-h',$('bar').offsetHeight+'px'));
+// 依頼文の一覧
+$('prompts').innerHTML=`<details><summary>共通の依頼文<span>すべての条件</span></summary><pre>${esc(D.common)}</pre></details>`+
+  D.conds.filter(c=>c.extra).map(c=>`<details><summary>${esc(c.name)}<span>共通の依頼文の末尾に付けた</span></summary><pre>${esc(c.extra)}</pre></details>`).join('');
+render();
+</script>
+</body>
+</html>
